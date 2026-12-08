@@ -1,9 +1,11 @@
 {
   "name": "rawside-donate",
   "version": "1.0.0",
-  "type": "module",
-  "description": "Web donasi Rawside Client dengan QiosPay",
+  "description": "Web donasi Rawside Client dengan QiosPay SDK",
   "main": "app.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node app.js"
   },
