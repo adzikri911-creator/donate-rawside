@@ -1,7 +1,7 @@
 {
   "name": "rawside-donate",
   "version": "1.0.0",
-  "description": "Web donasi Rawside Client dengan QiosPay SDK",
+  "description": "Web donasi Rawside Client dengan QiosPay Custom UI",
   "main": "app.js",
   "engines": {
     "node": ">=18"
@@ -12,6 +12,7 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "ejs": "^3.1.10",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
   }
 }
