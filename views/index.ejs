@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Donasi — Rawside Client</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #050811;
+      --glass-surface: rgba(15, 23, 42, 0.52);
+      --glass-elevated: rgba(25, 36, 62, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --border-active: rgba(96, 165, 250, 0.65);
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --status-ok: #10b981;
+      --status-warn: #f59e0b;
+      --status-err: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html.lenis, html.lenis body {
+      height: auto;
+    }
+    .lenis.lenis-smooth {
+      scroll-behavior: auto !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* AMBIENT LIQUID ORBS (Latar belakang cahaya untuk efek Liquid Glass) */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #2563eb, transparent 70%);
+      top: -80px;
+      left: 50%;
+      transform: translateX(-55%);
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #06b6d4, transparent 70%);
+      bottom: 8%;
+      right: -60px;
+      opacity: 0.28;
+    }
+
+    /* LIQUID GLASS MATERIAL */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(22, 33, 58, 0.62) 0%,
+        rgba(11, 17, 32, 0.55) 100%
+      );
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 45px -15px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 0 var(--glass-highlight),
+        inset 0 0 24px rgba(59, 130, 246, 0.06);
+      overflow: hidden;
+    }
+
+    /* Kilau refraksi cahaya di bagian atas kartu kaca */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.42),
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: rgba(7, 11, 20, 0.68);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .brand span { color: #60a5fa; }
+
+    .badge-qris {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--status-ok);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+
+    .wrapper {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    .panel {
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .hero { text-align: center; margin-bottom: 24px; }
+    .hero h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { font-size: 13.5px; color: var(--text-secondary); }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--border-active);
+      background: rgba(37, 99, 235, 0.22);
+      color: #93c5fd;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      z-index: 2;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(8, 13, 24, 0.6);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input.with-prefix {
+      padding-left: 42px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .form-input:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+
+    textarea.form-input { resize: vertical; min-height: 72px; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px -6px rgba(37, 99, 235, 0.55);
+    }
+
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      text-decoration: none;
+    }
+
+    .btn-danger-ghost {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.06);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .alert-err {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* QRIS VIEW */
+    .qris-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--glass-border);
+      margin-bottom: 16px;
+    }
+
+    .timer-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--status-warn);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+
+    .qris-amount-box { text-align: center; margin-bottom: 16px; }
+    .qris-amount-box span { font-size: 12px; color: var(--text-secondary); }
+    .qris-amount-box h2 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #60a5fa;
+      margin-top: 2px;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 16px;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
+
+    .iframe-frame {
+      width: 100%;
+      height: 440px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 16px;
+    }
+
+    .iframe-frame iframe { width: 100%; height: 100%; border: none; }
+
+    .qris-meta {
+      background: rgba(8, 13, 24, 0.55);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .meta-row { display: flex; justify-content: space-between; align-items: center; color: var(--text-secondary); gap: 8px; }
+    .meta-row strong { font-family: 'JetBrains Mono', monospace; color: var(--text-primary); font-weight: 500; text-align: right; }
+
+    .copy-chip {
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .pulse-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b82f6;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    /* STATUS CARDS */
+    .status-card { text-align: center; padding: 8px 2px; }
+    .status-icon-circle {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-paid .status-icon-circle { background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--status-ok); }
+    .status-expired .status-icon-circle { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--status-warn); }
+    .status-failed .status-icon-circle { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4); color: var(--status-err); }
+
+    .status-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .status-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+
+    /* LIST DONASI */
+    .section-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+    .donation-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    .donation-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 13px;
+      background: rgba(8, 13, 24, 0.52);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      font-size: 12.5px;
+    }
+    .donation-amount { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--status-ok); }
+    .empty-state { text-align: center; font-size: 12.5px; color: var(--text-muted); padding: 8px 0; }
+  </style>
+</head>
+<body>
+
+  <!-- CAHAYA AMBIENT UNTUK EFEK LIQUID GLASS -->
+  <div class="ambient-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand" onclick="goHome(event)">
+        <div class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>RAWSIDE<span>DONATE</span></div>
+      </a>
+      <div class="badge-qris">QRIS</div>
+    </div>
+  </header>
+
+  <main class="wrapper">
+    <!-- 1. FORM DONASI -->
+    <div id="viewForm" class="<%= (initialPath !== '/' && initialPath !== '') ? 'hidden' : '' %>">
+      <div class="hero gsap-hero">
+        <h1>Traktir Kopi Developer</h1>
+        <p>Donasi dipakai buat biaya server dan update Rawside Client.</p>
+      </div>
+
+      <div class="panel liquid-glass gsap-card">
+        <div class="alert-err" id="errorBox"></div>
+        <form id="donateForm">
+          <div class="form-group">
+            <label class="form-label">Nominal Donasi</label>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn motion-tap" onclick="setAmount(5000, this)">5K</button>
+              <button type="button" class="preset-btn motion-tap active" onclick="setAmount(10000, this)">10K</button>
+              <button type="button" class="preset-btn motion-tap" onclick="setAmount(25000, this)">25K</button>
+              <button type="button" class="preset-btn motion-tap" onclick="setAmount(50000, this)">50K</button>
+            </div>
+            <div class="input-wrap">
+              <span class="input-prefix">Rp</span>
+              <input type="number" id="total" class="form-input with-prefix" value="10000" min="1000" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="nama">Nama / Nickname</label>
+            <input type="text" id="nama" class="form-input" placeholder="Tulis nama kamu..." required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="pesan">Pesan (Opsional)</label>
+            <textarea id="pesan" class="form-input" placeholder="Tulis pesan singkat..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary motion-tap" id="submitBtn">
+            Lanjut Bayar QRIS
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 2. PEMBAYARAN QRIS -->
+    <div id="viewPayment" class="panel liquid-glass hidden">
+      <div class="qris-header">
+        <span style="font-size: 13px; font-weight: 700;">Scan Kode QRIS</span>
+        <span class="timer-badge" id="countdownText">15:00</span>
+      </div>
+
+      <div class="qris-amount-box">
+        <span>Total Bayar</span>
+        <h2 id="payAmountText">Rp 10.000</h2>
+      </div>
+
+      <div class="qr-frame hidden" id="qrContainer">
+        <img id="qrImageEl" src="" alt="Kode QRIS">
+      </div>
+
+      <div class="iframe-frame hidden" id="iframeContainer">
+        <iframe id="payIframe" src="" title="Pembayaran QRIS"></iframe>
+      </div>
+
+      <div class="pulse-status">
+        <span class="pulse-dot"></span>
+        <span>Menunggu pembayaran masuk...</span>
+      </div>
+
+      <div class="qris-meta">
+        <div class="meta-row">
+          <span>Order ID</span>
+          <div>
+            <strong id="payOrderId">-</strong>
+            <button type="button" class="copy-chip motion-tap" onclick="copyCheckoutLink()">Salin Link</button>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span>Metode</span>
+          <strong>QRIS (DANA, OVO, GoPay, Bank)</strong>
+        </div>
+      </div>
+
+      <a id="downloadQrBtn" href="#" download="QRIS-Rawside.png" class="btn-secondary motion-tap hidden">
+        Simpan Gambar QRIS
+      </a>
+      <button type="button" class="btn-danger-ghost motion-tap" onclick="cancelCurrentPayment()">
+        Batalkan
+      </button>
+    </div>
+
+    <!-- 3. STATUS: BERHASIL -->
+    <div id="viewSuccess" class="panel liquid-glass status-card status-paid <%= initialPath === '/terima-kasih' ? '' : 'hidden' %>">
+      <div class="status-icon-circle">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h2>Donasi Diterima!</h2>
+      <p>Makasih banyak udah support Rawside Client.</p>
+
+      <div class="qris-meta" style="text-align: left;">
+        <div class="meta-row">
+          <span>Status</span>
+          <strong style="color: var(--status-ok);">LUNAS</strong>
+        </div>
+        <div class="meta-row">
+          <span>Order ID</span>
+          <strong id="succOrderId">Terkonfirmasi</strong>
+        </div>
+        <div class="meta-row">
+          <span>Nominal</span>
+          <strong id="succAmount">-</strong>
+        </div>
+      </div>
+
+      <a href="/" class="btn-primary motion-tap" onclick="goHome(event)">Selesai</a>
+    </div>
+
+    <!-- 4. STATUS: EXPIRED -->
+    <div id="viewExpired" class="panel liquid-glass status-card status-expired hidden">
+      <div class="status-icon-circle">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <h2>Waktu Habis</h2>
+      <p>Kode QRIS udah kedaluwarsa. Bikin tagihan baru kalau masih mau donasi.</p>
+
+      <div class="qris-meta" style="text-align: left;">
+        <div class="meta-row">
+          <span>Status</span>
+          <strong style="color: var(--status-warn);">EXPIRED</strong>
+        </div>
+        <div class="meta-row">
+          <span>Order ID</span>
+          <strong id="expOrderId">-</strong>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary motion-tap" onclick="resetToForm()">Buat Tagihan Baru</button>
+    </div>
+
+    <!-- 5. STATUS: GAGAL / DIBATALKAN -->
+    <div id="viewFailed" class="panel liquid-glass status-card status-failed hidden">
+      <div class="status-icon-circle">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </div>
+      <h2>Pembayaran Dibatalkan</h2>
+      <p>Transaksi dibatalkan atau gagal diproses.</p>
+
+      <div class="qris-meta" style="text-align: left;">
+        <div class="meta-row">
+          <span>Status</span>
+          <strong style="color: var(--status-err);">DIBATALKAN</strong>
+        </div>
+        <div class="meta-row">
+          <span>Order ID</span>
+          <strong id="failOrderId">-</strong>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary motion-tap" onclick="resetToForm()">Ulangi</button>
+    </div>
+
+    <!-- RIWAYAT DONASI (Dianimasikan oleh GSAP ScrollTrigger) -->
+    <div class="panel liquid-glass gsap-scroll-panel">
+      <div class="section-title">Donasi Masuk</div>
+      <% if (donations && donations.length > 0) { %>
+        <ul class="donation-list">
+          <% donations.forEach(item => { %>
+            <li class="donation-item gsap-scroll-item">
+              <span><%= item.nama || item.order_id %> (<%= item.updated_at || 'Lunas' %>)</span>
+              <span class="donation-amount">+Rp <%= Number(item.amount).toLocaleString('id-ID') %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <div class="empty-state">Belum ada donasi yang masuk.</div>
+      <% } %>
+    </div>
+  </main>
+
+  <!-- CDN: GSAP + ScrollTrigger + Lenis + Motion -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <script type="module">
+    import { animate, press, hover } from "https://cdn.jsdelivr.net/npm/motion@11.11.13/+esm";
+
+    // Expose Motion helper ke global agar bisa dipakai saat transisi antar layar
+    window.motionAnimate = animate;
+
+    // Micro-interaction pegas (spring) pada setiap tombol
+    document.querySelectorAll('.motion-tap').forEach((el) => {
+      hover(el, () => {
+        animate(el, { y: -1.5 }, { duration: 0.18 });
+        return () => animate(el, { y: 0 }, { duration: 0.18 });
+      });
+
+      press(el, () => {
+        animate(el, { scale: 0.96 }, { duration: 0.1 });
+        return () => animate(el, { scale: 1 }, { type: "spring", stiffness: 450, damping: 22 });
+      });
+    });
+  </script>
+
+  <script>
+    // 1. INISIALISASI LENIS SMOOTH SCROLL + SINKRONISASI GSAP SCROLLTRIGGER
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true
+    });
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+
+    // 2. ANIMASI ENTRANCE & AMBIENT ORB DENGAN GSAP
+    gsap.from('.gsap-hero', {
+      y: 22,
+      opacity: 0,
+      duration: 0.75,
+      ease: 'power3.out'
+    });
+
+    gsap.from('.gsap-card', {
+      y: 28,
+      opacity: 0,
+      duration: 0.85,
+      delay: 0.12,
+      ease: 'power3.out'
+    });
+
+    // Gerakan mengambang halus pada cahaya latar Liquid Glass
+    gsap.to('.orb-1', {
+      x: '+=35',
+      y: '+=25',
+      duration: 7,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+    gsap.to('.orb-2', {
+      x: '-=30',
+      y: '-=35',
+      duration: 8.5,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+    // 3. GSAP SCROLLTRIGGER UNTUK PANEL RIWAYAT DONASI
+    gsap.from('.gsap-scroll-panel', {
+      scrollTrigger: {
+        trigger: '.gsap-scroll-panel',
+        start: 'top 92%',
+        toggleActions: 'play none none none'
+      },
+      y: 26,
+      opacity: 0,
+      duration: 0.7,
+      ease: 'power2.out'
+    });
+
+    if (document.querySelectorAll('.gsap-scroll-item').length > 0) {
+      gsap.from('.gsap-scroll-item', {
+        scrollTrigger: {
+          trigger: '.donation-list',
+          start: 'top 90%'
+        },
+        y: 14,
+        opacity: 0,
+        stagger: 0.08,
+        duration: 0.5,
+        ease: 'power2.out'
+      });
+    }
+
+    // 4. LOGIKA PEMBAYARAN & URL DINAMIS
+    const INITIAL_ORDER_ID = <%- JSON.stringify(initialOrderId) %>;
+    const INITIAL_PATH = <%- JSON.stringify(initialPath) %>;
+    const INITIAL_STATE = <%- JSON.stringify(initialState) %>;
+
+    let currentOrderId = INITIAL_ORDER_ID;
+    let pollInterval = null;
+    let timerInterval = null;
+
+    function updateBrowserUrl(newPath, newTitle) {
+      if (window.location.pathname + window.location.search !== newPath) {
+        window.history.pushState({ path: newPath }, newTitle, newPath);
+      }
+      document.title = newTitle;
+    }
+
+    function showOnly(viewId) {
+      ['viewForm', 'viewPayment', 'viewSuccess', 'viewExpired', 'viewFailed'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      const target = document.getElementById(viewId);
+      target.classList.remove('hidden');
+
+      // Transisi masuk halus memakai Motion / GSAP saat berpindah tampilan
+      if (window.motionAnimate) {
+        window.motionAnimate(target, { opacity: [0, 1], y: [18, 0], scale: [0.98, 1] }, { duration: 0.38, easing: [0.22, 1, 0.36, 1] });
+      } else {
+        gsap.fromTo(target, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' });
+      }
+
+      lenis.scrollTo(0, { duration: 0.6 });
+    }
+
+    function setAmount(val, btn) {
+      document.getElementById('total').value = val;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function goHome(e) {
+      if (e) e.preventDefault();
+      resetToForm();
+    }
+
+    function resetToForm() {
+      stopTracking();
+      currentOrderId = null;
+      document.getElementById('payIframe').src = '';
+      updateBrowserUrl('/', 'Donasi — Rawside Client');
+      showOnly('viewForm');
+    }
+
+    function stopTracking() {
+      if (pollInterval) clearInterval(pollInterval);
+      if (timerInterval) clearInterval(timerInterval);
+    }
+
+    function copyCheckoutLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        const btn = document.querySelector('.copy-chip');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => btn.textContent = 'Salin Link', 1800);
+      });
+    }
+
+    function renderPaymentScreen(data) {
+      currentOrderId = data.order_id;
+      const formattedRp = 'Rp ' + Number(data.amount).toLocaleString('id-ID');
+
+      document.getElementById('payAmountText').textContent = formattedRp;
+      document.getElementById('payOrderId').textContent = currentOrderId;
+
+      if (data.qr_image) {
+        document.getElementById('qrContainer').classList.remove('hidden');
+        document.getElementById('iframeContainer').classList.add('hidden');
+        document.getElementById('qrImageEl').src = data.qr_image;
+        document.getElementById('downloadQrBtn').href = data.qr_image;
+        document.getElementById('downloadQrBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('qrContainer').classList.add('hidden');
+        document.getElementById('downloadQrBtn').classList.add('hidden');
+        document.getElementById('iframeContainer').classList.remove('hidden');
+        document.getElementById('payIframe').src = data.pay_url;
+      }
+
+      updateBrowserUrl(`/checkout/${encodeURIComponent(currentOrderId)}`, `Checkout ${currentOrderId} — Rawside`);
+      showOnly('viewPayment');
+      startCountdown(data.expired_at);
+      startPollingStatus(currentOrderId, formattedRp);
+    }
+
+    function renderStatusScreen(status, orderId, amount) {
+      stopTracking();
+      const formattedRp = amount ? 'Rp ' + Number(amount).toLocaleString('id-ID') : '-';
+
+      if (status === 'paid') {
+        document.getElementById('succOrderId').textContent = orderId;
+        document.getElementById('succAmount').textContent = formattedRp;
+        updateBrowserUrl(`/status/${encodeURIComponent(orderId)}?state=paid`, 'Pembayaran Berhasil — Rawside');
+        showOnly('viewSuccess');
+      } else if (status === 'expired') {
+        document.getElementById('expOrderId').textContent = orderId;
+        updateBrowserUrl(`/status/${encodeURIComponent(orderId)}?state=expired`, 'Tagihan Kedaluwarsa — Rawside');
+        showOnly('viewExpired');
+      } else {
+        document.getElementById('failOrderId').textContent = orderId;
+        updateBrowserUrl(`/status/${encodeURIComponent(orderId)}?state=cancelled`, 'Pembayaran Dibatalkan — Rawside');
+        showOnly('viewFailed');
+      }
+    }
+
+    function startCountdown(expiredAtIso) {
+      if (timerInterval) clearInterval(timerInterval);
+      const endTime = new Date(expiredAtIso).getTime();
+      timerInterval = setInterval(() => {
+        const diff = endTime - Date.now();
+        if (diff <= 0) {
+          renderStatusScreen('expired', currentOrderId, null);
+          return;
+        }
+        const mins = String(Math.floor(diff / 60000)).padStart(2, '0');
+        const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        document.getElementById('countdownText').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function startPollingStatus(orderId, amountFormatted) {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/status/${encodeURIComponent(orderId)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+
+          if (data.status === 'paid') {
+            renderStatusScreen('paid', orderId, data.amount);
+          } else if (data.status === 'expired') {
+            renderStatusScreen('expired', orderId, data.amount);
+          } else if (data.status === 'cancelled' || data.status === 'failed') {
+            renderStatusScreen('cancelled', orderId, data.amount);
+          }
+        } catch (e) {
+          console.error('Polling error:', e);
+        }
+      }, 3000);
+    }
+
+    async function cancelCurrentPayment() {
+      if (!currentOrderId) return;
+      const oid = currentOrderId;
+      stopTracking();
+      document.getElementById('payIframe').src = '';
+      await fetch(`/api/cancel/${encodeURIComponent(oid)}`, { method: 'POST' }).catch(() => {});
+      renderStatusScreen('cancelled', oid, null);
+    }
+
+    document.getElementById('donateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const errBox = document.getElementById('errorBox');
+
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Menyiapkan QRIS...';
+
+      try {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            total: document.getElementById('total').value,
+            nama: document.getElementById('nama').value,
+            pesan: document.getElementById('pesan').value
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Gagal membuat tagihan');
+
+        renderPaymentScreen(data);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Lanjut Bayar QRIS';
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (INITIAL_ORDER_ID) {
+        try {
+          const res = await fetch(`/api/status/${encodeURIComponent(INITIAL_ORDER_ID)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.status === 'pending' && !INITIAL_PATH.startsWith('/status')) {
+              renderPaymentScreen(data);
+            } else {
+              renderStatusScreen(INITIAL_STATE || data.status, INITIAL_ORDER_ID, data.amount);
+            }
+            return;
+          }
+        } catch (e) {}
+
+        if (INITIAL_PATH.startsWith('/status')) {
+          renderStatusScreen(INITIAL_STATE || 'paid', INITIAL_ORDER_ID, null);
+        } else {
+          resetToForm();
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>
